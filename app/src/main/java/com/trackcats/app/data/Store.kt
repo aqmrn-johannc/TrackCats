@@ -1,5 +1,6 @@
 package com.trackcats.app.data
 
+import com.trackcats.app.core.GameClock
 import android.content.Context
 import com.trackcats.app.core.Game
 import com.trackcats.app.core.GameData
@@ -100,7 +101,7 @@ object Store {
     }
 
     /** Downloads the latest banner and cat data. Throws when offline or when the file looks wrong. */
-    fun refreshGame(context: Context, today: LocalDate = LocalDate.now()): Game {
+    fun refreshGame(context: Context, today: LocalDate = GameClock.gameDay()): Game {
         val conn = URL(DATA_URL).openConnection() as HttpURLConnection
         conn.connectTimeout = 15000
         conn.readTimeout = 30000

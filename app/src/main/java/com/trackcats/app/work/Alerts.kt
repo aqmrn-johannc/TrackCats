@@ -1,5 +1,6 @@
 package com.trackcats.app.work
 
+import com.trackcats.app.core.GameClock
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -100,7 +101,7 @@ object Alerts {
     }
 
     /** Runs [evaluate], saves what was seen and posts the notifications. Returns how many were posted. */
-    fun runCheck(context: Context, today: LocalDate = LocalDate.now()): Int {
+    fun runCheck(context: Context, today: LocalDate = GameClock.gameDay()): Int {
         var notes: List<Note> = emptyList()
         Store.update(context) { user ->
             val (n, next) = evaluate(Store.game.value, user, today)

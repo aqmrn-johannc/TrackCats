@@ -25,7 +25,8 @@ data class EventInfo(
 ) {
     val start: LocalDate get() = LocalDate.parse(s)
     val end: LocalDate get() = LocalDate.parse(e)
-    fun isActive(today: LocalDate) = !today.isBefore(start) && !today.isAfter(end)
+    /** [today] is the schedule day from GameClock.gameDay(); the end date itself is no longer part of the run. */
+    fun isActive(today: LocalDate) = !today.isBefore(start) && today.isBefore(end)
     fun isUpcoming(today: LocalDate) = start.isAfter(today)
 }
 
@@ -70,7 +71,7 @@ class Game(val data: GameData) {
     /** Banners that ended recently; needed when finding a seed from rolls made a while ago. */
     fun recentBanners(today: LocalDate, days: Long = 60): List<EventInfo> =
         data.events.filter {
-            it.p == null && it.end.isBefore(today) && !it.end.isBefore(today.minusDays(days)) && pool(it).valid
+            it.p == null && !it.end.isAfter(today) && !it.end.isBefore(today.minusDays(days)) && pool(it).valid
         }.sortedByDescending { it.e }
 
     /** The current Platinum ("platinum") or Legend ("legend") ticket capsule. */

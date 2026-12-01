@@ -79,8 +79,8 @@ fun bannerTitle(event: EventInfo): String = when (event.p) {
 
 fun bannerWhen(event: EventInfo, today: LocalDate): String = when {
     event.p != null -> "Always available"
-    event.isUpcoming(today) -> "Starts ${prettyDate(event.s)}"
-    event.isActive(today) -> if (event.end.year >= 2030) "No end date" else "Ends ${prettyDate(event.e)}"
+    event.isUpcoming(today) -> "Starts ${prettyDate(event.s)}, 11:00 AM"
+    event.isActive(today) -> if (event.end.year >= 2030) "No end date" else "Ends ${prettyDate(event.e)}, 11:00 AM"
     else -> "Ended ${prettyDate(event.e)}"
 }
 

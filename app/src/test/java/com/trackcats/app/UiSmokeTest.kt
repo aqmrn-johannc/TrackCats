@@ -1,5 +1,6 @@
 package com.trackcats.app
 
+import com.trackcats.app.core.GameClock
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -24,7 +25,7 @@ import java.time.LocalDate
 
 /** Opens every screen with real bundled data to catch crashes; it does not judge how things look. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w411dp-h914dp-xxhdpi")
+@Config(sdk = [34], qualifiers = "w411dp-h1500dp-xxhdpi")
 class UiSmokeTest {
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
@@ -47,7 +48,7 @@ class UiSmokeTest {
         rule.onNodeWithText("Cancel").performScrollTo().performClick()
 
         // With a seed saved, the roll list appears and "I rolled" advances it.
-        val today = LocalDate.now()
+        val today = GameClock.gameDay()
         val game = Store.game.value
         Store.update(ctx) { UserState(seed = 123456789, tutorialDone = true, tickets = 20, catFood = 3000, platTickets = 1, legendTickets = 1) }
         rule.waitForIdle()
@@ -57,6 +58,9 @@ class UiSmokeTest {
         rule.waitForIdle()
         assertEquals(Changelog.latest.code, Store.user.value.lastSeenVersion)
         rule.onNodeWithText("Your next rolls").assertIsDisplayed()
+        // The clock and the carousel of open banners sit above the roll list.
+        rule.onNodeWithText("Open right now").assertIsDisplayed()
+        rule.onNodeWithText("Philippine time", substring = true).assertIsDisplayed()
         val banner = com.trackcats.app.ui.selectedBanner(game, Store.user.value, today)
         if (banner != null) {
             val expected = Roller.rollOne(game.pool(banner), 123456789, -1)

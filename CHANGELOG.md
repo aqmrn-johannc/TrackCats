@@ -2,6 +2,13 @@
 
 The same notes appear inside the app under More, then "What's new".
 
+## 1.0.5 (2026-12-01)
+
+- **Live clock**: the Rolls tab shows today's date and the time to the second, in Philippine time.
+- **Open right now**: swipe sideways at the top of the Rolls tab through the banners you can roll on at this moment (open banners, then the Platinum and Legend capsules). The roll list follows the banner in view. Each page shows the set name, when it ends and how long is left. "All banners" still opens the full list, including upcoming ones.
+- **Philippine time everywhere**: the app runs on Philippine time whatever the phone is set to, and banners open and close at 11:00 AM, as in the game. Before, a banner counted as open for the whole of its last day and a new one from midnight.
+- The banner schedule refreshes by itself when you open the app on a new day.
+
 ## 1.0.4 (2026-11-27)
 
 - **Import from Cat Guide**: on My cats, tap "Import from Cat Guide screenshots" and pick screenshots of the game's Cat Guide. TrackCats recognises the icons (any form) and ticks those cats as owned. You review the list before anything changes. The first import downloads the pictures of every form to compare with, which takes a minute or two; later imports are quick.

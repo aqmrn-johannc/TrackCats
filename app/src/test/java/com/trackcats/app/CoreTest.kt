@@ -211,4 +211,21 @@ class CoreTest {
         assertEquals(listOf("1", "22", "333"), YamlLite.flowList("[1, 22, 333]"))
         assertEquals("it's", YamlLite.unquote("'it''s'"))
     }
+
+    @Test
+    fun bannersChangeAtElevenPhilippineTime() {
+        val manila = com.trackcats.app.core.GameClock.zone
+        fun day(text: String) = com.trackcats.app.core.GameClock.gameDay(java.time.ZonedDateTime.parse(text).withZoneSameInstant(manila))
+        // 10:59 AM on Dec 1 in Manila still belongs to Nov 30's line-up; 11:00 AM starts Dec 1's.
+        assertEquals(java.time.LocalDate.parse("2026-11-30"), day("2026-12-01T10:59:59+08:00"))
+        assertEquals(java.time.LocalDate.parse("2026-12-01"), day("2026-12-01T11:00:00+08:00"))
+        // The phone's own time zone does not matter: this is 11:30 AM in Manila.
+        assertEquals(java.time.LocalDate.parse("2026-12-01"), day("2026-12-01T03:30:00Z"))
+
+        val e = com.trackcats.app.core.EventInfo("k", "2026-11-27", "2026-11-30", "n", 1, 7000, 2500, 500)
+        assertTrue(e.isActive(day("2026-11-27T11:00:00+08:00")))
+        assertTrue(e.isUpcoming(day("2026-11-27T10:59:00+08:00")))
+        assertTrue(e.isActive(day("2026-11-30T10:59:00+08:00")))
+        assertTrue(!e.isActive(day("2026-11-30T11:00:00+08:00")))
+    }
 }

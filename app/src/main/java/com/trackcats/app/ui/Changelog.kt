@@ -6,6 +6,15 @@ class Release(val code: Int, val name: String, val date: String, val changes: Li
 object Changelog {
     val releases = listOf(
         Release(
+            6, "1.0.5", "2026-12-01",
+            listOf(
+                "Live clock: the Rolls tab shows today's date and the time to the second, in Philippine time.",
+                "Open right now: swipe sideways at the top of the Rolls tab through the banners you can roll on at this moment. The roll list follows the banner in view, and each shows when it ends and how long is left.",
+                "Philippine time everywhere: banners now open and close at 11:00 AM Philippine time, as in the game, instead of at midnight on the phone's clock.",
+                "The banner schedule refreshes by itself when you open the app on a new day.",
+            ),
+        ),
+        Release(
             5, "1.0.4", "2026-11-27",
             listOf(
                 "Import from Cat Guide: on My cats, pick screenshots of the game's Cat Guide and TrackCats recognises the icons and ticks those cats for you. You review the list before anything changes.",

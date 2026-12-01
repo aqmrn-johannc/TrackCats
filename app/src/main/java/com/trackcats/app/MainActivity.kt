@@ -1,5 +1,6 @@
 package com.trackcats.app
 
+import com.trackcats.app.core.GameClock
 import com.trackcats.app.ui.CatDetailDialog
 import com.trackcats.app.ui.LocalCatDetails
 import com.trackcats.app.ui.resolveDark
@@ -124,7 +125,8 @@ fun TrackCatsRoot(vm: AppVm = viewModel()) {
 
     // The date can change while the app sits in the background.
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
-        vm.today = LocalDate.now()
+        vm.today = GameClock.gameDay()
+        vm.refreshIfStale()
         onPauseOrDispose { }
     }
     // Download cat and banner pictures once, in the background.

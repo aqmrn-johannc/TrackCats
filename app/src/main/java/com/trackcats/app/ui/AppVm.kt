@@ -1,5 +1,6 @@
 package com.trackcats.app.ui
 
+import com.trackcats.app.core.GameClock
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,7 +26,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     val user: StateFlow<UserState> = Store.user
     val game: StateFlow<Game> = Store.game
 
-    var today: LocalDate by mutableStateOf(LocalDate.now())
+    /** The schedule day in effect, in Philippine time with the 11:00 AM changeover. */
+    var today: LocalDate by mutableStateOf(GameClock.gameDay())
     var refreshing by mutableStateOf(false)
         private set
     var message by mutableStateOf<String?>(null)
@@ -81,12 +83,18 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         )
     }
 
+    /** Fetches the banner schedule when the saved copy is from an earlier day, so "open now" can be trusted. */
+    fun refreshIfStale() {
+        if (android.os.Build.FINGERPRINT == "robolectric") return
+        if (game.value.data.fetched < GameClock.gameDay().toString()) refreshData()
+    }
+
     fun refreshData(thenCheckAlerts: Boolean = false) {
         if (refreshing) return
         refreshing = true
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { Store.refreshGame(getApplication()) } }
-            today = LocalDate.now()
+            today = GameClock.gameDay()
             message = if (result.isSuccess) {
                 val posted = if (thenCheckAlerts) withContext(Dispatchers.IO) { Alerts.runCheck(getApplication()) } else -1
                 when {

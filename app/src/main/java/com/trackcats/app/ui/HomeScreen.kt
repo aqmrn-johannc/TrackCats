@@ -89,13 +89,15 @@ fun HomeScreen(vm: AppVm, onFindSeed: () -> Unit, onMismatch: (EventInfo) -> Uni
     val game by vm.game.collectAsStateWithLifecycle()
     val today = vm.today
     val seed = user.seedInt
+    val onGameDay: (LocalDate) -> Unit = { if (vm.today != it) vm.today = it }
     if (seed == null) {
-        NoSeedYet(onFindSeed)
+        NoSeedYet(onFindSeed, onGameDay)
         return
     }
     val event = selectedBanner(game, user, today)
     if (event == null) {
-        Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LiveClock(onGameDay)
             SectionCard(title = "No banners available") {
                 Text("The saved banner data has no banner for today. Open More, then Game data, and tap Update now.")
             }
@@ -109,6 +111,12 @@ fun HomeScreen(vm: AppVm, onFindSeed: () -> Unit, onMismatch: (EventInfo) -> Uni
     var rolling by remember { mutableStateOf(false) }
     val rolls = remember(pool, seed, user.lastCat, count) { Roller.simulate(pool, seed, user.lastCat, count) }
     val draw = remember(pool, seed, user.lastCat) { Roller.guaranteedDraw(pool, seed, user.lastCat) }
+    // What can be rolled on at this moment: open banners, then the special ticket capsules. A banner
+    // picked from the full list that is not open yet joins as a last page.
+    val pages = remember(game, today, event.k) {
+        val open = game.ticketBanners(today) + listOfNotNull(game.specialTicketEvent("platinum", today), game.specialTicketEvent("legend", today))
+        if (open.any { it.k == event.k }) open else open + event
+    }
 
     val sheet = rememberBottomSheetScaffoldState()
     val scope = rememberCoroutineScope()
@@ -135,7 +143,10 @@ fun HomeScreen(vm: AppVm, onFindSeed: () -> Unit, onMismatch: (EventInfo) -> Uni
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        item { BannerHeader(event, game, today) { picking = true } }
+        item(key = "clock") { LiveClock(onGameDay) }
+        item(key = "banners") {
+            BannerCarousel(pages, event, game, today, onSelect = { e -> vm.update { it.copy(selectedEvent = e.k) } }, onAll = { picking = true })
+        }
         item {
             if (draw != null) GuaranteedPreview(pool, draw, game, valuer, user)
             else SectionCard(title = "Guaranteed uber") { Text("This banner doesn't have a guaranteed uber.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -193,8 +204,9 @@ fun RollCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun NoSeedYet(onFindSeed: () -> Unit) {
+private fun NoSeedYet(onFindSeed: () -> Unit, onGameDay: (LocalDate) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LiveClock(onGameDay)
         ScreenTitle("Welcome!")
         SectionCard(title = "Let's find your seed", highlight = true) {
             Text("Your account has a hidden number, the seed, that decides every rare gacha roll in advance. Once TrackCats knows it, it can show you exactly which cats you will get next.")
